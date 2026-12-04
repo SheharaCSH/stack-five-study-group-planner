@@ -74,8 +74,8 @@ https://github.com/SheharaCSH/stack-five-study-group-planner/pull/4
 
 | Action Item | Proposed Owner | Priority | Status |
 |---|---|---|---|
-| Review README pull request | Team reviewer | High | Pending |
-| Review release checklist | Team reviewer | High | Pending |
+| Review README pull request | Project Manager | High | Pending |
+| Review release checklist | Project Manager | High | Pending |
 | Verify live application | PM and team | High | Pending |
 | Verify user CRUD | Frontend and Backend | High | Pending |
 | Review unit testing results | Tester | High | Pending |
