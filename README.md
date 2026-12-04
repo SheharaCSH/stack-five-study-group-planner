@@ -1,5 +1,8 @@
 # Stack Five – Study Group Planner (COMP229)
 
+## Live Demo
+https://stack-five-study-group-planner.onrender.com/
+
 ## Run the backend
 1. Install Node.js and MongoDB (Compass shows it on localhost:27017)
 2. `cd server`
