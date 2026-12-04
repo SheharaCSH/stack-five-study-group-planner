@@ -94,7 +94,7 @@ export default function Home() {
     setError('');
 
     try {
-      const response = await axios.get('http://localhost:5000/api/groups');
+      const response = await axios.get('/api/groups');
       setGroups(response.data);
 
       // Keep the selected group's details in sync after an update.
@@ -219,7 +219,7 @@ export default function Home() {
     try {
       if (formMode === 'edit') {
         await axios.put(
-          `http://localhost:5000/api/groups/${selectedGroup._id}`,
+          `/api/groups/${selectedGroup._id}`,
           groupData,
           {
             headers: {
@@ -230,7 +230,7 @@ export default function Home() {
         setSuccess('Study group updated successfully!');
       } else {
         await axios.post(
-          'http://localhost:5000/api/groups',
+          '/api/groups',
           groupData,
           {
             headers: {
@@ -272,7 +272,7 @@ export default function Home() {
 
     try {
       await axios.delete(
-        `http://localhost:5000/api/groups/${selectedGroup._id}`,
+        `/api/groups/${selectedGroup._id}`,
         {
           headers: {
             Authorization: `Bearer ${token}`

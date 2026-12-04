@@ -7,6 +7,15 @@
 4. `npm install`
 5. `npm run dev` → "MongoDB connected" and "Server on port 5000"
 
+## Deploy frontend and backend together on Render
+Create one **Web Service** from the repository and leave **Root Directory** blank.
+
+- **Build Command:** `cd client && yarn install --production=false && yarn build`
+- **Start Command:** `cd server && npm start`
+- **Environment Variables:** set `MONGO_URI` to your MongoDB connection string and `JWT_SECRET` to a long, private random value. Render provides `PORT` automatically.
+
+The server serves the built React app from `client/dist` and handles API requests under `/api`, so the frontend and backend use the same Render URL. In local development, Vite forwards `/api` requests to `http://localhost:5000`.
+
 ## API (base: http://localhost:5000/api)
 - POST /auth/register, POST /auth/login, GET /auth/me (token)
 - GET /groups, GET /groups/:id

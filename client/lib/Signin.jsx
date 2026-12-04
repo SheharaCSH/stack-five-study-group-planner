@@ -29,7 +29,7 @@ export default function Signin() {
       password: values.password
     };
 
-    axios.post('http://localhost:5000/api/auth/login', user)
+    axios.post('/api/auth/login', user)
       .then(response => {
         const { token, ...userData } = response.data;
 

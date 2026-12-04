@@ -36,7 +36,7 @@ export default function Profile() {
       token = jwt;
     }
 
-    axios.get('http://localhost:5000/api/auth/me', {
+    axios.get('/api/auth/me', {
       headers: {
         Authorization: `Bearer ${token}`
       }

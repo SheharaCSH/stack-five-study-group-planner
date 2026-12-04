@@ -36,7 +36,7 @@ export default function Signup() {
       password: values.password
     };
 
-    axios.post('http://localhost:5000/api/auth/register', user)
+    axios.post('/api/auth/register', user)
       .then(response => {
         setValues({ ...values, error: '', open: true });
       })
