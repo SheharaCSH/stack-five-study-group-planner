@@ -55,13 +55,11 @@ Study Group Planner is a web application designed to help students organize and 
 The team uses Trello to organize the Product Backlog and track tasks through To Do, In Progress, and Done. GitHub is used for version control and collaboration.
 
 ## Project Team
-- Chamudi Shehara Hennayaka
-- Hwanhui Lee
-- Jihyun Kim
-- sunhum park 
-- Robert Morada
-
-Project Manager: Park Sun Heum
+- Chamudi Shehara Hennayaka (Back-End)
+- Hwanhui Lee (Front-End)
+- Jihyun Kim (Tester)
+- Sunhum park (Project Manager)
+- Robert Morada (Database)
 
 Course: COMP229 - Web Application Development
 Project: Stack Five - Study Group Planner
