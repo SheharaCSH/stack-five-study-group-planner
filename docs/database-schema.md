@@ -1,6 +1,6 @@
 # Database Schema – Stack Five Study Group Planner
 
-**Database:** MongoDB (local, `localhost:27017`), accessed through Mongoose  
+**Database:** MongoDB Atlas (cloud-hosted cluster), accessed through Mongoose  
 **Database name:** `studygroupplanner`
 
 | Collection | Purpose | Model file |
@@ -9,6 +9,17 @@
 | `studygroups` | Study groups, their owner and their members | `server/models/StudyGroup.js` |
 
 Both schemas use `{ timestamps: true }`, so Mongoose adds `createdAt` and `updatedAt` to every document automatically. Each document also has the default `_id` (ObjectId).
+
+### Connection
+
+The server connects with `mongoose.connect(process.env.MONGO_URI)` in `server/server.js`.
+`MONGO_URI` is set in `server/.env` (not committed) and uses the Atlas SRV format:
+
+    mongodb+srv://<username>:<password>@<cluster-host>.mongodb.net/studygroupplanner?retryWrites=true&w=majority
+
+- The `/studygroupplanner` path picks the database; without it, Atlas uses `test`.
+- Atlas needs a **database user** (Database Access) and the client's IP on the **IP Access List** (Network Access). The Render deployment's outbound IPs, or `0.0.0.0/0`, must be allowed.
+- Real credentials go only in `.env` and in Render's environment variables, never in the repo.
 
 ---
 
@@ -98,7 +109,7 @@ User (M) >─────< StudyGroup      members    (many users belong to many
 
 ## 4. Compass Screenshots
 
-Screenshots of the live data in MongoDB Compass, connected to `localhost:27017`.
+Screenshots of the live data in MongoDB Compass, connected to the Atlas cluster.
 
 ### 4.1 Database and collections
 
