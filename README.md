@@ -63,3 +63,47 @@ The team uses Trello to organize the Product Backlog and track tasks through To 
 
 Course: COMP229 - Web Application Development
 Project: Stack Five - Study Group Planner
+
+## Final Release Management
+
+The Project Manager coordinates the final release of the Stack Five Study Group Planner and ensures that the application meets the COMP229 project requirements.
+
+### Release Checklist
+
+- [ ] Verify user registration and login.
+- [ ] Verify user profile and account management.
+- [ ] Verify study group CRUD operations.
+- [ ] Verify frontend and backend integration.
+- [ ] Review authentication and authorization.
+- [ ] Review unit testing results.
+- [ ] Review Cypress end-to-end testing results.
+- [ ] Verify cloud deployment.
+- [ ] Verify application performance.
+- [ ] Verify CI/CD workflow.
+- [ ] Update External Design Document (EDD v.3).
+- [ ] Update Trello Product Backlog and Task Board.
+- [ ] Review all team members' GitHub contributions.
+- [ ] Prepare final submission files.
+
+### Quality Assurance
+
+Before the final submission, the team will review the application's functionality, usability, security, and deployment status.
+
+Any identified issues will be documented and assigned to the appropriate team member for resolution.
+
+### Team Collaboration
+
+- GitHub: Source code management and version control.
+- Trello: Task management and progress tracking.
+- Pull Requests: Code review and team collaboration.
+- Project Manager: Progress monitoring, documentation, release coordination, and final submission review.
+
+### Definition of Done
+
+A task is considered complete when:
+
+- The implementation meets the project requirements.
+- The functionality has been tested.
+- Relevant documentation has been updated.
+- Changes have been reviewed and merged.
+- The corresponding Trello task has been updated.
