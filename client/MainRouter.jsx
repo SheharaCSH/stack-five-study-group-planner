@@ -5,6 +5,7 @@ import Home from './core/Home';
 import Signin from './lib/Signin';
 import Signup from './user/Signup';
 import Profile from './user/Profile';
+import Users from './user/Users';
 function MainRouter() {
   return (
     <div>
@@ -14,6 +15,7 @@ function MainRouter() {
         <Route path="/signin" element={<Signin />} />
         <Route path="/signup" element={<Signup />} />
         <Route path="/user/:userId" element={<Profile />} />
+        <Route path="/users" element={<Users />} />
       </Routes>
     </div>
   );
