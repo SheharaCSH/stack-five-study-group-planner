@@ -1,0 +1,12 @@
+{
+  "name": "stack-five-e2e",
+  "private": true,
+  "description": "Cypress end-to-end test for the Study Group Planner",
+  "scripts": {
+    "cypress": "cypress open",
+    "test": "cypress run"
+  },
+  "devDependencies": {
+    "cypress": "^16.5.0"
+  }
+}
