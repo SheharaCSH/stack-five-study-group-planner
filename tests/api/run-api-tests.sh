@@ -5,16 +5,15 @@
 #   bash tests/api/run-api-tests.sh                                   # deployed site (default)
 #   bash tests/api/run-api-tests.sh http://localhost:5000             # local backend
 #
-# Each run creates throw-away accounts (qa.a.<time>@example.com, qa.b.<time>@example.com,
-# qa.role.<time>@example.com) with random passwords and test groups. At the end the accounts are
+# Each run creates test accounts (apple@example.com, banana@example.com, ...) with random
+# passwords and test groups. At the end the accounts are
 # deleted with DELETE /api/auth/me, which also deletes their groups.
 # Passwords and tokens are never printed. Requires: bash, curl, node.
 
 BASE="${1:-https://stack-five-study-group-planner.onrender.com}"
 API="$BASE/api"
-RUN="$(date +%s)"
-EMAIL_A="qa.a.$RUN@example.com"
-EMAIL_B="qa.b.$RUN@example.com"
+EMAIL_A="apple@example.com"
+EMAIL_B="banana@example.com"
 randpass() { node -e "console.log(require('crypto').randomBytes(9).toString('base64url'))"; }
 PASS_A="$(randpass)"; PASS_A2="$(randpass)"; PASS_B="$(randpass)"
 TMP="$(mktemp)"
@@ -70,15 +69,15 @@ echo "Run: $(date '+%Y-%m-%d %H:%M %Z') · Base: $BASE"
 
 # --- Authentication -------------------------------------------------------
 section "Authentication"
-call POST /auth/register "" "{\"name\":\"QA Tester A\",\"email\":\"$EMAIL_A\",\"password\":\"$PASS_A\"}"
+call POST /auth/register "" "{\"name\":\"Apple\",\"email\":\"$EMAIL_A\",\"password\":\"$PASS_A\"}"
 TOKEN_A="$(json .token)"; ID_A="$(json ._id)"
 check AUTH-01 "Register new user A" 201 "$(set_ "$TOKEN_A")" "token returned"
 
-call POST /auth/register "" "{\"name\":\"QA Tester A\",\"email\":\"$EMAIL_A\",\"password\":\"$PASS_A\"}"
+call POST /auth/register "" "{\"name\":\"Apple\",\"email\":\"$EMAIL_A\",\"password\":\"$PASS_A\"}"
 check SEC-01 "Register the same email again" 400 "$(has 'Email already registered')" "'Email already registered'"
 
 UPPER_A="$(printf '%s' "$EMAIL_A" | tr '[:lower:]' '[:upper:]')"
-call POST /auth/register "" "{\"name\":\"QA Tester A\",\"email\":\"$UPPER_A\",\"password\":\"$PASS_A\"}"
+call POST /auth/register "" "{\"name\":\"Apple\",\"email\":\"$UPPER_A\",\"password\":\"$PASS_A\"}"
 check SEC-09 "Register same email in UPPER case" 400 "$(has 'Email already registered')" "same friendly message, no DB error text"
 
 call POST /auth/login "" "{\"email\":\"$EMAIL_A\",\"password\":\"$PASS_A\"}"
@@ -100,20 +99,20 @@ check SEC-07 "GET /auth/me without token" 401 "" ""
 call GET /auth/me "not-a-real-token"
 check SEC-08 "GET /auth/me with invalid token" 401 "" ""
 
-call POST /auth/register "" "{\"name\":\"QA Role\",\"email\":\"qa.role.$RUN@example.com\",\"password\":\"$PASS_B\",\"role\":\"admin\"}"
+call POST /auth/register "" "{\"name\":\"Cherry\",\"email\":\"cherry@example.com\",\"password\":\"$PASS_B\",\"role\":\"admin\"}"
 TOKEN_ROLE="$(json .token)"
 check SEC-11 "Sign-up cannot set role=admin" 201 "$(eq "$(json .role)" "user")" "role stays 'user'"
 
-call POST /auth/register "" "{\"name\":\"QA Short\",\"email\":\"qa.short.$RUN@example.com\",\"password\":\"abc12\"}"
+call POST /auth/register "" "{\"name\":\"Grape\",\"email\":\"grape@example.com\",\"password\":\"abc12\"}"
 check SEC-12 "Too-short password rejected without echoing it" 400 "$(lacks 'abc12')" "password not echoed back"
 
-call POST /auth/register "" "{\"name\":\"QA Bad Email\",\"email\":\"bad-signup-email-$RUN\",\"password\":\"$PASS_B\"}"
+call POST /auth/register "" "{\"name\":\"Lemon\",\"email\":\"lemon.example.com\",\"password\":\"$PASS_B\"}"
 TOKEN_BAD="$(json .token)" # deleted at the end if the account was created
 check AUTH-05 "Register with an invalid email (no @)" 400 "" ""
 
 # --- Study group CRUD ------------------------------------------------------
 section "Study group CRUD and authorization"
-GROUP_JSON='{"name":"QA Test Group","course":"COMP229","description":"Created by API test","location":"Library","meetingTime":"2026-12-10T17:00:00.000Z","maxMembers":5}'
+GROUP_JSON='{"name":"JavaScript Study","course":"COMP229","description":"Review for the React quiz","location":"Library","meetingTime":"2026-12-10T17:00:00.000Z","maxMembers":5}'
 call POST /groups "" "$GROUP_JSON"
 check SEC-02 "Create group without token" 401 "" ""
 
@@ -124,7 +123,7 @@ check GROUP-01 "Create group as user A" 201 "$(set_ "$GID")" "group _id returned
 call POST /groups "$TOKEN_A" '{"description":"missing name and course"}'
 check GROUP-08 "Create group without required name/course" 400 "" ""
 
-call POST /groups "$TOKEN_A" '{"name":"QA Negative","course":"COMP229","maxMembers":-5}'
+call POST /groups "$TOKEN_A" '{"name":"Python Study","course":"COMP237","maxMembers":-5}'
 NEG_ID="$(json ._id)"
 check GROUP-09 "Create group with maxMembers = -5" 400 "" ""
 
@@ -132,29 +131,29 @@ call GET /groups
 check GROUP-02 "List groups" 200 "$(has "$GID")" "new group in list"
 
 call GET "/groups/$GID"
-check GROUP-03 "Read one group" 200 "$(eq "$(json .name)" "QA Test Group")" "correct group"
+check GROUP-03 "Read one group" 200 "$(eq "$(json .name)" "JavaScript Study")" "correct group"
 
 call GET /groups/not-an-id
 check GROUP-07 "Read group with invalid id" 400 "$(has 'Invalid group id')" "'Invalid group id'"
 
-call PUT "/groups/$GID" "$TOKEN_A" '{"description":"Updated description"}'
-check GROUP-04 "Update own group (A)" 200 "$(eq "$(json .description)" "Updated description")" "description changed"
+call PUT "/groups/$GID" "$TOKEN_A" '{"description":"Moved to Library Room 2"}'
+check GROUP-04 "Update own group (A)" 200 "$(eq "$(json .description)" "Moved to Library Room 2")" "description changed"
 
 call PUT "/groups/$GID" "" '{"description":"no token"}'
 check SEC-13 "Update group without token" 401 "" ""
 
-call POST /auth/register "" "{\"name\":\"QA Tester B\",\"email\":\"$EMAIL_B\",\"password\":\"$PASS_B\"}"
+call POST /auth/register "" "{\"name\":\"Banana\",\"email\":\"$EMAIL_B\",\"password\":\"$PASS_B\"}"
 TOKEN_B="$(json .token)"; ID_B="$(json ._id)"
 check SEC-04 "Register second regular user B" 201 "$(set_ "$TOKEN_B")" "token returned"
 
-call PUT "/groups/$GID" "$TOKEN_B" '{"description":"Hacked by B"}'
+call PUT "/groups/$GID" "$TOKEN_B" '{"description":"Changed by Banana"}'
 check SEC-05 "User B edits A's group" 403 "" ""
 
 call DELETE "/groups/$GID" "$TOKEN_B"
 check SEC-06 "User B deletes A's group" 403 "" ""
 
 call GET "/groups/$GID"
-check SEC-06b "A's group unchanged after B's attempts" 200 "$(eq "$(json .description)" "Updated description")" "still 'Updated description'"
+check SEC-06b "A's group unchanged after B's attempts" 200 "$(eq "$(json .description)" "Moved to Library Room 2")" "still 'Moved to Library Room 2'"
 
 call DELETE "/groups/$GID" "$TOKEN_A"
 check GROUP-05 "Delete own group (A)" 200 "$(has 'Group deleted')" "'Group deleted'"
@@ -177,22 +176,22 @@ call GET /users ""
 check USER-01b "List users without token" 401 "" ""
 
 call GET /users "$TOKEN_A"
-check USER-01 "List users (signed in)" 200 "$(set_ "$([ "$(has 'QA Tester A')$(lacks '"email"')$(lacks '"password"')" = "yesyesyes" ] && echo y)")" "names only, no email or password"
+check USER-01 "List users (signed in)" 200 "$(set_ "$([ "$(has 'Apple')$(lacks '"email"')$(lacks '"password"')" = "yesyesyes" ] && echo y)")" "names only, no email or password"
 
-call PUT /auth/me "$TOKEN_A" '{"name":"QA Tester A Renamed"}'
-check USER-02 "Update own name (A)" 200 "$(eq "$(json .name)" "QA Tester A Renamed")" "new name returned"
+call PUT /auth/me "$TOKEN_A" '{"name":"Green Apple"}'
+check USER-02 "Update own name (A)" 200 "$(eq "$(json .name)" "Green Apple")" "new name returned"
 check SEC-15 "Profile update response hides password hash" 200 "$(set_ "$([ -z "$(json .password)" ] && echo y)")" "no password field"
 
 call GET /auth/me "$TOKEN_A"
-check USER-02b "New name saved (GET /auth/me again)" 200 "$(eq "$(json .name)" "QA Tester A Renamed")" "name persisted"
+check USER-02b "New name saved (GET /auth/me again)" 200 "$(eq "$(json .name)" "Green Apple")" "name persisted"
 
-call PUT /auth/me "$TOKEN_A" '{"name":"QA Tester A Renamed","role":"admin"}'
+call PUT /auth/me "$TOKEN_A" '{"name":"Green Apple","role":"admin"}'
 check SEC-14 "Profile update cannot set role=admin" 200 "$(eq "$(json .role)" "user")" "role stays 'user'"
 
-call PUT /auth/me "$TOKEN_B" "{\"_id\":\"$ID_A\",\"name\":\"Hacked by B\"}"
+call PUT /auth/me "$TOKEN_B" "{\"_id\":\"$ID_A\",\"name\":\"Changed by Banana\"}"
 check USER-03 "User B sends A's _id in the update body" 200 "$(eq "$(json ._id)" "$ID_B")" "only B's own account changed"
 call GET /auth/me "$TOKEN_A"
-check USER-03b "A's profile unchanged after B's request" 200 "$(eq "$(json .name)" "QA Tester A Renamed")" "still 'QA Tester A Renamed'"
+check USER-03b "A's profile unchanged after B's request" 200 "$(eq "$(json .name)" "Green Apple")" "still 'Green Apple'"
 
 call PUT /auth/me "$TOKEN_A" "{\"email\":\"$EMAIL_B\"}"
 check USER-06 "Change email to one already used (B's)" 400 "$(has 'Email already registered')" "'Email already registered'"
@@ -200,13 +199,13 @@ check USER-06 "Change email to one already used (B's)" 400 "$(has 'Email already
 call PUT /auth/me "$TOKEN_A" '{"name":"   "}'
 check USER-07 "Change name to blank spaces" 400 "$(has 'Name cannot be empty')" "'Name cannot be empty'"
 
-call PUT /auth/me "$TOKEN_A" "{\"email\":\"not-an-email-$RUN\"}"
+call PUT /auth/me "$TOKEN_A" "{\"email\":\"apple.example.com\"}"
 check USER-08 "Change email to an invalid address (no @)" 400 "$(lacks 'already registered')" "invalid email rejected"
 # If the invalid address was accepted, put A's real address back so the next tests still work.
 [ "$STATUS" = "200" ] && call PUT /auth/me "$TOKEN_A" "{\"email\":\"$EMAIL_A\"}"
 
-NEW_EMAIL_A="qa.a2.$RUN@example.com"
-MIXED_EMAIL_A="QA.A2.$RUN@Example.com"
+NEW_EMAIL_A="green.apple@example.com"
+MIXED_EMAIL_A="Green.Apple@Example.com"
 call PUT /auth/me "$TOKEN_A" "{\"email\":\"$MIXED_EMAIL_A\"}"
 check USER-09 "Change email (typed in Mixed Case)" 200 "$(eq "$(json .email)" "$NEW_EMAIL_A")" "saved in lower case"
 [ "$STATUS" = "200" ] && EMAIL_A="$NEW_EMAIL_A"
@@ -239,9 +238,9 @@ check PWD-07 "Sign in with the NEW password" 200 "$(set_ "$(json .token)")" "tok
 
 # --- Join / leave a group ---------------------------------------------------
 section "Join and leave a study group"
-call POST /groups "$TOKEN_A" '{"name":"QA Join Group","course":"COMP229","maxMembers":3}'
+call POST /groups "$TOKEN_A" '{"name":"Java Study","course":"COMP228","maxMembers":3}'
 GID2="$(json ._id)"
-call POST /groups "$TOKEN_A" '{"name":"QA Full Group","course":"COMP229","maxMembers":1}'
+call POST /groups "$TOKEN_A" '{"name":"Database Study","course":"COMP214","maxMembers":1}'
 GID3="$(json ._id)" # the owner is the first member, so this group is already full
 
 call POST "/groups/$GID2/join" ""
@@ -310,11 +309,11 @@ LEFT=""
 [ "$B_DELETED" != "200" ] && LEFT="$LEFT $EMAIL_B"
 if [ -n "$TOKEN_ROLE" ]; then
   call DELETE /auth/me "$TOKEN_ROLE"
-  [ "$STATUS" != "200" ] && LEFT="$LEFT qa.role.$RUN@example.com"
+  [ "$STATUS" != "200" ] && LEFT="$LEFT cherry@example.com"
 fi
 if [ -n "$TOKEN_BAD" ]; then
   call DELETE /auth/me "$TOKEN_BAD"
-  [ "$STATUS" != "200" ] && LEFT="$LEFT bad-signup-email-$RUN"
+  [ "$STATUS" != "200" ] && LEFT="$LEFT lemon.example.com"
 fi
 
 echo

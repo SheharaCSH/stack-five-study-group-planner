@@ -8,7 +8,7 @@
 | --- | --- |
 | 1 | Release 3 — API and security regression results on the deployed site |
 | 2 | Defects found (bug list) and retest status |
-| 3 | Remaining tests (UI, unit, E2E, performance, CI/CD) |
+| 3 | Remaining tests, unit tests (3.1) and Cypress E2E (3.2) |
 | 4 | Release 1 — local API and security test cases (Thunder Client) |
 | 5 | Bug report template |
 
@@ -16,8 +16,8 @@
 
 ## 1. Release 3 — API and security results (deployed site)
 
-**Run:** 2026-12-05 15:02 EST · **Base URL:** `https://stack-five-study-group-planner.onrender.com/api` · **Code:** `main` at `93aaf1c` (includes the bug fixes from PR #6)  
-**Tool:** `tests/api/run-api-tests.sh` (curl). Each run registers throw-away accounts (`qa.a.<time>@example.com`, `qa.b.<time>@example.com`, `qa.role.<time>@example.com`) with random passwords, creates test groups, and at the end deletes the accounts with `DELETE /api/auth/me` (which also deletes their groups). Passwords and tokens are never printed.  
+**Run:** 2026-12-05 15:47 EST · **Base URL:** `https://stack-five-study-group-planner.onrender.com/api` · **Code:** `main` at `497d21b` (includes the bug fixes from PR #6)  
+**Tool:** `tests/api/run-api-tests.sh` (curl). Each run registers test accounts (`apple@example.com`, `banana@example.com`, `cherry@example.com`) with random passwords, creates test groups (JavaScript Study, Python Study, Java Study, Database Study), and at the end deletes the accounts with `DELETE /api/auth/me` (which also deletes their groups). Passwords and tokens are never printed.  
 **Result:** 68 tests — **68 passed, 0 failed.** BUG-01, BUG-02 and BUG-03 are fixed and verified on the deployed site.
 
 Re-run after every backend change (regression test):
@@ -46,8 +46,9 @@ bash tests/api/run-api-tests.sh http://localhost:5000  # local backend
 | 2026-12-05 10:32 EST | Release 3 | 66 | 62 | 4 | Added AUTH-05. JOIN-04 / JOIN-08 pass. |
 | 2026-12-05 10:54 EST | Bug-fix branch `qa/jihyun-release3`, local server + local MongoDB (not the team database) | 68 | 68 | 0 | BUG-01, BUG-02, BUG-03 fixed; new USER-01 / USER-01b (list users). Re-run on the deployed site after merge. |
 | 2026-12-05 15:02 EST | Release 3 final, deployed site after PR #6 (`main` at `93aaf1c`) | 68 | 68 | 0 | All bugs fixed and verified. All test accounts and groups deleted at the end. |
+| 2026-12-05 15:47 EST | Release 3 final, re-run with simpler test data (Apple / `apple@example.com`, "JavaScript Study") | 68 | 68 | 0 | Same tests, simpler test names. All test accounts and groups deleted at the end. |
 
-Note: the 2026-12-04 runs could not delete their accounts (there was no delete API yet). Those accounts (`qa.a.*`, `qa.b.*`, `qa.role.*` `@example.com`) can be removed in MongoDB Atlas; their passwords were random and were not saved.
+Note: six old test accounts are still in the database: QA Tester A, QA Tester B and QA Role from 2026-12-04 (there was no delete API yet), and QA Tester A Renamed, QA Tester B and QA Role from the first 2026-12-05 run. They show on the Users page and in the Cypress Users screenshot. Their passwords were random and not saved, so they must be removed in MongoDB Atlas (`users` collection, filter `{ name: /^QA / }`; all are `@example.com`). Runs since then delete their own accounts.
 
 ### Authentication
 
@@ -96,7 +97,7 @@ Note: the 2026-12-04 runs could not delete their accounts (there was no delete A
 | USER-05c | Delete account without token | 401 | 401, `Not authorized, no token` | Pass |
 | USER-01b | List users (`GET /api/users`) without token | 401 | 401, `Not authorized, no token` (local) | Pass (local) |
 | USER-01 | List users (signed in) | 200, names and join dates only, no email or password | 200, names and join dates only (local) | Pass (local) |
-| USER-02 | Update own name | 200, new name returned | 200, `QA Tester A Renamed` | Pass |
+| USER-02 | Update own name | 200, new name returned | 200, `Green Apple` | Pass |
 | USER-02b | Read the account again | New name saved | New name returned | Pass |
 | SEC-15 | Update response does not return the password hash | no `password` field | no `password` field | Pass |
 | SEC-14 | Update request with `"role":"admin"` | 200, role stays `user` | 200, role `user` | Pass |
@@ -160,6 +161,8 @@ Retested on 2026-12-05 against `main` (`8d8c3e7`), API tests plus a check of the
 | BUG-03 | AUTH-05, USER-08 | Low | The API accepts an email without `@` on sign-up and on profile update. The forms use `type="email"`, but a direct API request is not checked | Add `match: [/^\S+@\S+\.\S+$/, 'Please enter a valid email']` to `email` in `server/models/User.js` (covers both, because register and update both run model validation) | Back-End | **Fixed** (PR #6) — verified on the deployed site, 2026-12-05 |
 | UI-01 | Manual (Home) | Medium (accessibility) | The large "Study Group Planner" heading on Home is almost invisible (very light grey on white) | Use a dark text colour with enough contrast | Front-End | **Fixed** — heading is `#3f4771` (checked on the live site) |
 | UI-02 | Manual (Home) | Low | A signed-out visitor sees "My Groups — You haven't joined any study groups yet." | Show "Sign in to see your groups" with a Sign In button when not signed in | Front-End | **Fixed** (PR #6) — verified on the deployed site; signed-out visitors see "Please sign in to see your study groups." |
+| UI-04 | Unit test (Home) | Low | `Home.jsx` uses `<Grid item xs={12} sm={6} md={4}>`, the old MUI Grid API. In MUI 9 `item` is not a Grid prop, so React prints a warning (*Received `true` for a non-boolean attribute `item`*) in development | Use `<Grid size={{ xs: 12, sm: 6, md: 4 }}>` | Front-End | Open (no visible error on the live site) |
+| UI-05 | E2E-01 (deployed site) | Low | After **Save Changes** on a group, the page reloads the group list. If the user closes the group window before the list arrives (easy on the slow Render server), the window opens again by itself. Cause: `fetchGroups` in `Home.jsx` uses the old `selectedGroup` value from before the window was closed | Use the latest value: `setSelectedGroup(prev => prev ? response.data.find(g => g._id === prev._id) \|\| null : null)` (React functional update) | Front-End | Open. The E2E test now waits for the list to reload before closing the window |
 | UI-03 | Manual (browser tab) | Low (SEO) | Browser tab title is `client` | Set `<title>Study Group Planner</title>` in `client/index.html` | Front-End | **Fixed** — title is "Study Group Planner" |
 | REQ-01 | Requirement check | High (rubric) | Home page has no team logo (required: site name **and** team logo) | Add the Stack Five logo to the Menu/Home | Front-End | **Fixed** — logo in the menu bar |
 | REQ-02 | Requirement check | Low | No Sign Up link in the navigation bar | Add a Sign Up item for signed-out users | Front-End | **Closed — team decision.** The Sign In page links to Sign Up (`/signup`), which the Front-End developer finds more natural. The brief asks for pages that allow Sign Up and Sign In, and both exist. |
@@ -188,9 +191,33 @@ Severity guide: **High** = a marking requirement is missing; **Medium** = securi
 | DEP-01 | Deployment | Refresh on `/signin`, `/user/:id` | Page loads (no "Cannot GET") | Pass (2026-12-04) |
 | DEP-02 | Deployment | Browser console on each page | No red errors | Not run |
 | PERF-01 | Performance | Lighthouse (Desktop) on Home — before and after improvements | Scores recorded and improved | Not run |
-| UNIT-01 | Unit test | Component/function unit tests | All tests pass (screenshot) | Not run |
-| E2E-01 | E2E (Cypress) | Recorded flow: sign up → sign in → create/edit/delete group → sign out | Generated `.cy.js` runs and passes | Not run |
+| UNIT-01 | Unit test | Component unit tests (Vitest + React Testing Library) | All tests pass (screenshot) | Pass (2026-12-05) — 11/11, see Section 3.1 |
+| E2E-01 | E2E (Cypress) | Flow: sign up → sign in → create/edit/delete group → Users → My Profile → sign out | `.cy.js` runs and passes, video saved | Pass (2026-12-05, deployed site) — 1/1, see Section 3.2 |
 | CICD-01 | CI/CD | Change visible text on a branch → merge to `main` → Render redeploys | Before/after screenshots show the change | Not run |
+
+### 3.1 Unit tests (UNIT-01)
+
+**Tool:** Vitest + React Testing Library (Jest-style `test()` / `expect()`), virtual browser `jsdom`. The API calls (`axios`) are mocked, so no server or database is needed.  
+**Run:** `cd client && npm test` · **Result (2026-12-05):** 5 test files, **11 passed, 0 failed**.
+
+| File | Tests |
+| --- | --- |
+| `client/tests/Menu.test.jsx` | Signed out: Home, My Profile, Sign In (no Users / Sign Out) · Signed in: Users, My Profile, Sign Out · Sign Out removes the saved login |
+| `client/tests/Signin.test.jsx` | Successful sign-in saves the login and goes to Home · Wrong password shows the server message, nothing saved |
+| `client/tests/Signup.test.jsx` | Form is sent and the New Account message appears · Short-password error is shown without the password (BUG-01) |
+| `client/tests/Users.test.jsx` | Signed-in user sees every name · Signed-out visitor is sent to Sign In, no API call |
+| `client/tests/Home.test.jsx` | Signed-out visitor is asked to sign in (UI-02) · My Groups shows only groups the user created or joined |
+
+### 3.2 Cypress end-to-end test (E2E-01)
+
+**Tool:** Cypress 16.5 (Electron browser), in its own folder `tests/e2e` so it does not change the Render build.  
+**Run:** start the server (`cd server && npm start`), then `cd tests/e2e && npm install && npx cypress run`. To test the deployed site: `CYPRESS_BASE_URL=https://stack-five-study-group-planner.onrender.com npx cypress run`.  
+**Result (2026-12-05):** **deployed site: 1 test, passed** (14 s, run by the Tester in VS Code). Also passed on a local server with a separate local MongoDB (about 6 s, two runs in a row). The test account (Mango, `mango@example.com`) is deleted at the end, so a run leaves no data behind. The saved video and screenshots are from the deployed-site run.  
+The first run on the deployed site failed at "edit the group": the group window opened again after it was closed (bug UI-05). The test now waits for the group list to reload before closing the window. After that change it passed locally (also with every group-list response delayed by 2.5 s to copy the slow Render server) and then on the deployed site.
+
+Steps checked: signed-out Home message → Sign Up (from the Sign In page) → New Account dialog → Sign In → menu shows Users, My Profile, Sign Out → create a group (appears in My Groups with "Created by you") → edit its name → delete it → Users page lists the user without the email → My Profile shows the account → Sign Out.
+
+Evidence: test code `tests/e2e/cypress/e2e/study-group-planner.cy.js`, video `tests/e2e/cypress/videos/study-group-planner.cy.js.mp4`, screenshots `tests/e2e/cypress/screenshots/study-group-planner.cy.js/01-signed-in-home.png` … `05-signed-out.png`.
 
 ---
 
