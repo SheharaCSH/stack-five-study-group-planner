@@ -133,7 +133,7 @@ export default function Signup() {
         open={values.open}
         onClose={() => navigate('/signin')}
       >
-        <DialogTitle sx={{ fontWeight: 'bold' }}>
+        <DialogTitle sx={{ fontWeight: 'bold', color: '#000000' }}>
           New Account
         </DialogTitle>
 

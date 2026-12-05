@@ -47,6 +47,7 @@ export default function Home() {
   const [selectedGroup, setSelectedGroup] = useState(null);
   const [openDeleteConfirm, setOpenDeleteConfirm] = useState(false);
   const [deleting, setDeleting] = useState(false);
+  const [updatingMembership, setUpdatingMembership] = useState(false);
 
   const getCurrentUserId = () => {
     try {
@@ -67,6 +68,10 @@ export default function Home() {
   const isCreatedByMe = (group) => {
     return getId(group.createdBy) === String(currentUserId);
   };
+
+  const isMemberOfGroup = (group) => group.members?.some(
+    member => getId(member) === String(currentUserId)
+  ) || false;
 
   const isMyGroup = (group) => {
     const isCreator = isCreatedByMe(group);
@@ -296,12 +301,54 @@ export default function Home() {
     }
   };
 
+  const handleMembershipChange = async () => {
+    if (!selectedGroup) return;
+
+    const token = getToken();
+    if (!token) {
+      navigate('/signin');
+      return;
+    }
+
+    const wasMember = isMemberOfGroup(selectedGroup);
+    setUpdatingMembership(true);
+    setError('');
+
+    try {
+      if (wasMember) {
+        await axios.delete(
+          `/api/groups/${selectedGroup._id}/leave`,
+          { headers: { Authorization: `Bearer ${token}` } }
+        );
+        setSuccess('You left the study group.');
+      } else {
+        await axios.post(
+          `/api/groups/${selectedGroup._id}/join`,
+          {},
+          { headers: { Authorization: `Bearer ${token}` } }
+        );
+        setSuccess('You joined the study group!');
+      }
+
+      await fetchGroups();
+    } catch (err) {
+      console.error(err);
+      setError(
+        err.response?.data?.message ||
+        `Failed to ${wasMember ? 'leave' : 'join'} the study group.`
+      );
+    } finally {
+      setUpdatingMembership(false);
+    }
+  };
+
   const renderGroupCard = (group) => (
     <Grid item xs={12} sm={6} md={4} key={group._id}>
       <Card
         onClick={() => {
           setSelectedGroup(group);
           setError('');
+          setSuccess('');
         }}
         role="button"
         tabIndex={0}
@@ -310,6 +357,7 @@ export default function Home() {
             event.preventDefault();
             setSelectedGroup(group);
             setError('');
+            setSuccess('');
           }
         }}
         sx={{
@@ -436,13 +484,7 @@ export default function Home() {
         <Typography
           variant="h4"
           component="h1"
-          sx={{
-            fontWeight: 'bold',
-            color: '#3f4771',
-            '@media (prefers-color-scheme: dark)': {
-              color: '#5eead4'
-            }
-          }}
+          sx={{ fontWeight: 'bold', color: '#3f4771' }}
         >
           Study Group Planner
         </Typography>
@@ -569,11 +611,23 @@ export default function Home() {
       >
         {selectedGroup && (
           <>
-            <DialogTitle sx={{ fontWeight: 'bold' }}>
+            <DialogTitle sx={{ fontWeight: 'bold', color: '#000000' }}>
               {selectedGroup.name}
             </DialogTitle>
 
             <DialogContent dividers>
+              {error && !openFormDialog && !openDeleteConfirm && (
+                <Alert severity="error" sx={{ mb: 2 }}>
+                  {error}
+                </Alert>
+              )}
+
+              {success && (
+                <Alert severity="success" sx={{ mb: 2 }}>
+                  {success}
+                </Alert>
+              )}
+
               {isCreatedByMe(selectedGroup) && (
                 <Chip
                   label="Created by you"
@@ -608,6 +662,13 @@ export default function Home() {
                 <strong>Maximum Members:</strong>{' '}
                 {selectedGroup.maxMembers || 10}
               </Typography>
+
+              {!isCreatedByMe(selectedGroup) && (
+                <Typography sx={{ mt: 1 }} color="text.secondary">
+                  <strong>Members:</strong>{' '}
+                  {selectedGroup.members?.length || 0} / {selectedGroup.maxMembers || 10}
+                </Typography>
+              )}
             </DialogContent>
 
             <DialogActions sx={{ p: 2 }}>
@@ -636,6 +697,23 @@ export default function Home() {
                   </Button>
                 </>
               )}
+
+              {!isCreatedByMe(selectedGroup) && (
+                <Button
+                  onClick={handleMembershipChange}
+                  variant={isMemberOfGroup(selectedGroup) ? 'outlined' : 'contained'}
+                  color={isMemberOfGroup(selectedGroup) ? 'inherit' : 'primary'}
+                  disabled={updatingMembership}
+                >
+                  {updatingMembership
+                    ? 'Updating...'
+                    : isMemberOfGroup(selectedGroup)
+                      ? 'Leave Group'
+                      : currentUserId
+                        ? 'Join Group'
+                        : 'Sign In to Join'}
+                </Button>
+              )}
             </DialogActions>
           </>
         )}
@@ -649,7 +727,7 @@ export default function Home() {
         maxWidth="sm"
       >
         <Box component="form" onSubmit={handleSubmitGroup}>
-          <DialogTitle sx={{ fontWeight: 'bold' }}>
+          <DialogTitle sx={{ fontWeight: 'bold', color: '#000000' }}>
             {formMode === 'edit'
               ? 'Edit Study Group'
               : 'Create a New Study Group'}
@@ -696,7 +774,7 @@ export default function Home() {
         maxWidth="xs"
         fullWidth
       >
-        <DialogTitle sx={{ fontWeight: 'bold' }}>
+        <DialogTitle sx={{ fontWeight: 'bold', color: '#000000' }}>
           Delete Study Group?
         </DialogTitle>
 
