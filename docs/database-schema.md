@@ -29,7 +29,7 @@ The server connects with `mongoose.connect(process.env.MONGO_URI)` in `server/se
 |---|---|---|---|---|
 | `_id` | ObjectId | auto | Primary key | Unique user id |
 | `name` | String | Yes | `trim` | Display name |
-| `email` | String | Yes | `unique`, `lowercase` | Login identifier |
+| `email` | String | Yes | `unique`, `lowercase`, `match: /.+\@.+\..+/` | Login identifier; must be a valid email format |
 | `password` | String | Yes | `minlength: 6` | Stored as a bcrypt hash (10 salt rounds), never plain text |
 | `role` | String | No | `enum: ['user', 'admin']`, default `'user'` | Used for authorization |
 | `createdAt` | Date | auto | | Set by timestamps |
@@ -39,6 +39,10 @@ The server connects with `mongoose.connect(process.env.MONGO_URI)` in `server/se
 - A `pre('save')` hook hashes the password with bcryptjs whenever the password is new or modified.
 - `matchPassword(entered)` compares a plain-text password to the stored hash and is used at login.
 - The auth middleware loads users with `.select('-password')`, so the hash is not exposed on `req.user`.
+- Registration and password changes reject passwords shorter than 6 characters before saving, so the error message never echoes the password.
+- Updating the profile (`PUT /api/auth/me`) rejects an email already used by another account.
+- Deleting an account (`DELETE /api/auth/me`) also deletes the groups that user created and removes the user from every other group's `members`.
+- `GET /api/users` returns only `name` and `createdAt` for each user (no email or password).
 
 **Example document**
 ```json
@@ -65,7 +69,7 @@ The server connects with `mongoose.connect(process.env.MONGO_URI)` in `server/se
 | `description` | String | No | default `''` | What the group studies |
 | `location` | String | No | default `''` | Where the group meets |
 | `meetingTime` | Date | No | | When the group meets |
-| `maxMembers` | Number | No | default `10` | Member capacity |
+| `maxMembers` | Number | No | default `10`, `min: 1` | Member capacity |
 | `createdBy` | ObjectId | Yes | `ref: 'User'` | Owner of the group |
 | `members` | [ObjectId] | No | `ref: 'User'` | Users in the group; the creator is added on creation |
 | `createdAt` | Date | auto | | Set by timestamps |
@@ -75,6 +79,9 @@ The server connects with `mongoose.connect(process.env.MONGO_URI)` in `server/se
 - On creation, the controller sets `createdBy` to the logged-in user and adds that user to `members`.
 - Only the creator or an `admin` can edit or delete a group.
 - `getGroups` populates `createdBy` (name, email), and `getGroup` also populates `members` (name, email).
+- Users join with `POST /api/groups/:id/join` and leave with `DELETE /api/groups/:id/leave`.
+  - Joining is refused if the group is full (`members.length >= maxMembers`) or the user is already a member.
+  - The owner cannot join or leave their own group.
 
 **Example document**
 ```json
