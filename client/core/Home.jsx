@@ -555,7 +555,9 @@ export default function Home() {
                   align="center"
                   sx={{ mt: 6 }}
                 >
-                  You haven't joined any study groups yet.
+                  {currentUserId
+                    ? "You haven't joined any study groups yet."
+                    : 'Please sign in to see your study groups.'}
                 </Typography>
               )}
             </Box>

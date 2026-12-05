@@ -10,6 +10,7 @@
 
    app.use('/api/auth', require('./routes/authRoutes'));
 app.use('/api/groups', require('./routes/groupRoutes'));
+app.use('/api/users', require('./routes/userRoutes'));
 
    // Serve the Vite build so the frontend and API share one Render service.
    const clientBuildPath = path.resolve(__dirname, '../client/dist');

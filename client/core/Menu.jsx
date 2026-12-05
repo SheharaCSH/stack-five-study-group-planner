@@ -68,12 +68,22 @@ export default function Menu() {
           Home
         </Button>
 
+        {authenticated && (
+          <Button
+            color="inherit"
+            style={isActive('/users')}
+            onClick={() => navigate('/users')}
+          >
+            Users
+          </Button>
+        )}
+
         <Button
           color="inherit"
           style={isActive(`/user/${userId}`)}
           onClick={handleMyPage}
         >
-          My Page
+          My Profile
         </Button>
 
         {!authenticated ? (

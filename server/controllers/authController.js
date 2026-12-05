@@ -7,6 +7,10 @@ const makeToken = (id) => jwt.sign({ id }, process.env.JWT_SECRET, { expiresIn: 
 exports.register = async (req, res) => {
   try {
     const { name, email, password } = req.body;
+    // BUG-01: check the length here so the error message never repeats the typed password.
+    if (!password || password.length < 6) {
+      return res.status(400).json({ message: 'Password must be at least 6 characters' });
+    }
     if (await User.findOne({ email })) {
       return res.status(400).json({ message: 'Email already registered' });
     }

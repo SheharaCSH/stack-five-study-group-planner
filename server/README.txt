@@ -15,6 +15,10 @@ Authentication and account
 - DELETE /api/auth/me - Delete the signed-in account (Bearer token). Groups
   created by the account are deleted; membership is removed from other groups.
 
+Users
+- GET /api/users - List all users for the Users page (Bearer token). Only name
+  and join date (createdAt) are returned; email and password are not.
+
 Study groups
 - GET /api/groups - List groups.
 - GET /api/groups/:id - Get one group.
