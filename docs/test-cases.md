@@ -16,9 +16,9 @@
 
 ## 1. Release 3 — API and security results (deployed site)
 
-**Run:** 2026-12-05 10:32 EST · **Base URL:** `https://stack-five-study-group-planner.onrender.com/api` · **Code:** `main` at `8d8c3e7`  
+**Run:** 2026-12-05 15:02 EST · **Base URL:** `https://stack-five-study-group-planner.onrender.com/api` · **Code:** `main` at `93aaf1c` (includes the bug fixes from PR #6)  
 **Tool:** `tests/api/run-api-tests.sh` (curl). Each run registers throw-away accounts (`qa.a.<time>@example.com`, `qa.b.<time>@example.com`, `qa.role.<time>@example.com`) with random passwords, creates test groups, and at the end deletes the accounts with `DELETE /api/auth/me` (which also deletes their groups). Passwords and tokens are never printed.  
-**Result:** 66 tests — **62 passed, 4 failed** (BUG-01, BUG-02, BUG-03).
+**Result:** 68 tests — **68 passed, 0 failed.** BUG-01, BUG-02 and BUG-03 are fixed and verified on the deployed site.
 
 Re-run after every backend change (regression test):
 
@@ -29,13 +29,13 @@ bash tests/api/run-api-tests.sh http://localhost:5000  # local backend
 
 | Area | Tests | Pass | Fail |
 | --- | --- | --- | --- |
-| Authentication | 13 | 11 | 2 (SEC-12, AUTH-05) |
-| Study group CRUD and authorization | 15 | 14 | 1 (GROUP-09) |
-| User profile — update own account (new) | 14 | 13 | 1 (USER-08) |
-| Change password (new) | 7 | 7 | 0 |
-| Join and leave a group (new) | 11 | 11 | 0 |
-| Delete own account (new) | 6 | 6 | 0 |
-| **Total** | **66** | **62** | **4** |
+| Authentication | 13 | 13 | 0 |
+| Study group CRUD and authorization | 15 | 15 | 0 |
+| User profile and list users | 16 | 16 | 0 |
+| Change password | 7 | 7 | 0 |
+| Join and leave a group | 11 | 11 | 0 |
+| Delete own account | 6 | 6 | 0 |
+| **Total** | **68** | **68** | **0** |
 
 **Run history**
 
@@ -45,6 +45,7 @@ bash tests/api/run-api-tests.sh http://localhost:5000  # local backend
 | 2026-12-05 09:53 EST | Release 3, first run | 65 | 60 | 5 | BUG-01, BUG-02, BUG-03, plus JOIN-04 and JOIN-08 got no response within 90 s. Repeated by hand twice (with and without the JSON header): 200 / 400 in under 1 s. Recorded as a temporary server delay, not a defect. |
 | 2026-12-05 10:32 EST | Release 3 | 66 | 62 | 4 | Added AUTH-05. JOIN-04 / JOIN-08 pass. |
 | 2026-12-05 10:54 EST | Bug-fix branch `qa/jihyun-release3`, local server + local MongoDB (not the team database) | 68 | 68 | 0 | BUG-01, BUG-02, BUG-03 fixed; new USER-01 / USER-01b (list users). Re-run on the deployed site after merge. |
+| 2026-12-05 15:02 EST | Release 3 final, deployed site after PR #6 (`main` at `93aaf1c`) | 68 | 68 | 0 | All bugs fixed and verified. All test accounts and groups deleted at the end. |
 
 Note: the 2026-12-04 runs could not delete their accounts (there was no delete API yet). Those accounts (`qa.a.*`, `qa.b.*`, `qa.role.*` `@example.com`) can be removed in MongoDB Atlas; their passwords were random and were not saved.
 
@@ -150,20 +151,20 @@ Note: the 2026-12-04 runs could not delete their accounts (there was no delete A
 
 ## 2. Defects found
 
-Retested on 2026-12-05 against `main` (`8d8c3e7`), API tests plus a check of the live site (signed out) and the code. The open items were then fixed in branch `qa/jihyun-release3` by the Tester and checked on a local server (68/68 API tests, plus the pages in the browser).
+Retested on 2026-12-05 against `main` (`8d8c3e7`), API tests plus a check of the live site (signed out) and the code. The open items were then fixed in branch `qa/jihyun-release3` by the Tester and checked on a local server (68/68 API tests, plus the pages in the browser). The Back-End developer reviewed and merged the fixes (PR #6), and the deployed site passed 68/68 on 2026-12-05 15:02 EST.
 
 | Bug | Found by | Severity | Description | Suggested fix | Owner | Status (2026-12-05) |
 | --- | --- | --- | --- | --- | --- | --- |
-| BUG-01 | SEC-12 | Medium (security) | Sign-up with a short password returns Mongoose's raw message, which repeats the typed password: ``Path `password` (`abc12`, length 5) is shorter…`` | Check the length in `authController.register` and return a fixed message, the same way the new change-password API already does (PWD-02 passes) | Back-End | **Fixed** in branch `qa/jihyun-release3` (passes locally, 2026-12-05); retest on the deployed site after merge |
-| BUG-02 | GROUP-09 | Low | `maxMembers` accepts negative numbers (and 0); such a group counts as full, so nobody can join it | Add `min: 1` to `maxMembers` in `StudyGroup.js`; add `min={1}` to the form input | Back-End / Front-End | **Fixed** in branch `qa/jihyun-release3` (passes locally, 2026-12-05); retest on the deployed site after merge |
-| BUG-03 | AUTH-05, USER-08 | Low | The API accepts an email without `@` on sign-up and on profile update. The forms use `type="email"`, but a direct API request is not checked | Add `match: [/^\S+@\S+\.\S+$/, 'Please enter a valid email']` to `email` in `server/models/User.js` (covers both, because register and update both run model validation) | Back-End | **Fixed** in branch `qa/jihyun-release3` (passes locally, 2026-12-05); retest on the deployed site after merge |
+| BUG-01 | SEC-12 | Medium (security) | Sign-up with a short password returns Mongoose's raw message, which repeats the typed password: ``Path `password` (`abc12`, length 5) is shorter…`` | Check the length in `authController.register` and return a fixed message, the same way the new change-password API already does (PWD-02 passes) | Back-End | **Fixed** (PR #6) — verified on the deployed site, 2026-12-05 |
+| BUG-02 | GROUP-09 | Low | `maxMembers` accepts negative numbers (and 0); such a group counts as full, so nobody can join it | Add `min: 1` to `maxMembers` in `StudyGroup.js`; add `min={1}` to the form input | Back-End / Front-End | **Fixed** (PR #6) — verified on the deployed site, 2026-12-05 |
+| BUG-03 | AUTH-05, USER-08 | Low | The API accepts an email without `@` on sign-up and on profile update. The forms use `type="email"`, but a direct API request is not checked | Add `match: [/^\S+@\S+\.\S+$/, 'Please enter a valid email']` to `email` in `server/models/User.js` (covers both, because register and update both run model validation) | Back-End | **Fixed** (PR #6) — verified on the deployed site, 2026-12-05 |
 | UI-01 | Manual (Home) | Medium (accessibility) | The large "Study Group Planner" heading on Home is almost invisible (very light grey on white) | Use a dark text colour with enough contrast | Front-End | **Fixed** — heading is `#3f4771` (checked on the live site) |
-| UI-02 | Manual (Home) | Low | A signed-out visitor sees "My Groups — You haven't joined any study groups yet." | Show "Sign in to see your groups" with a Sign In button when not signed in | Front-End | **Fixed** in branch `qa/jihyun-release3` — signed-out visitors see "Please sign in to see your study groups." |
+| UI-02 | Manual (Home) | Low | A signed-out visitor sees "My Groups — You haven't joined any study groups yet." | Show "Sign in to see your groups" with a Sign In button when not signed in | Front-End | **Fixed** (PR #6) — verified on the deployed site; signed-out visitors see "Please sign in to see your study groups." |
 | UI-03 | Manual (browser tab) | Low (SEO) | Browser tab title is `client` | Set `<title>Study Group Planner</title>` in `client/index.html` | Front-End | **Fixed** — title is "Study Group Planner" |
 | REQ-01 | Requirement check | High (rubric) | Home page has no team logo (required: site name **and** team logo) | Add the Stack Five logo to the Menu/Home | Front-End | **Fixed** — logo in the menu bar |
 | REQ-02 | Requirement check | Low | No Sign Up link in the navigation bar | Add a Sign Up item for signed-out users | Front-End | **Closed — team decision.** The Sign In page links to Sign Up (`/signup`), which the Front-End developer finds more natural. The brief asks for pages that allow Sign Up and Sign In, and both exist. |
-| REQ-03 | Requirement check | High (rubric) | Signed-in navigation shows "My Page" only; the brief says: "When the user is logged in, the navigation bar should show the users, Myprofile and signout Navigation Item." | Rename "My Page" to "My Profile"; add a Users item (this also needs a Users page and a list-users API) | Front-End / Back-End | **Fixed** in branch `qa/jihyun-release3` — signed-in menu: Home, Users, My Profile, Sign Out; new Users page (`client/user/Users.jsx`) and `GET /api/users` |
-| REQ-04 | Requirement check | High (rubric) | No API to update or delete a user (full CRUD on the user object is required) | Add update and delete for the user (owner only) and connect them to the profile page | Back-End / Front-End | **Fixed** — `PUT /api/auth/me`, `PUT /api/auth/me/password`, `DELETE /api/auth/me`; 26 of 27 account tests pass (USER-08 → BUG-03) |
+| REQ-03 | Requirement check | High (rubric) | Signed-in navigation shows "My Page" only; the brief says: "When the user is logged in, the navigation bar should show the users, Myprofile and signout Navigation Item." | Rename "My Page" to "My Profile"; add a Users item (this also needs a Users page and a list-users API) | Front-End / Back-End | **Fixed** (PR #6) — signed-in menu: Home, Users, My Profile, Sign Out; new Users page (`client/user/Users.jsx`) and `GET /api/users` |
+| REQ-04 | Requirement check | High (rubric) | No API to update or delete a user (full CRUD on the user object is required) | Add update and delete for the user (owner only) and connect them to the profile page | Back-End / Front-End | **Fixed** — `PUT /api/auth/me`, `PUT /api/auth/me/password`, `DELETE /api/auth/me`; all account tests pass on the deployed site (2026-12-05) |
 
 Severity guide: **High** = a marking requirement is missing; **Medium** = security or accessibility problem; **Low** = minor validation or polish.
 
@@ -173,7 +174,7 @@ Severity guide: **High** = a marking requirement is missing; **Medium** = securi
 
 | ID | Area | Test | Expected | Status |
 | --- | --- | --- | --- | --- |
-| USER-01 | User CRUD | List users (Users page / API) | Signed-in user sees the list | Pass (local, 2026-12-05) — USER-01, USER-01b and the Users page |
+| USER-01 | User CRUD | List users (Users page / API) | Signed-in user sees the list | Pass (deployed, 2026-12-05) — USER-01, USER-01b; Users page checked locally |
 | USER-02 – 05 | User CRUD | Update, protect and delete own account (API) | See Section 1 | Pass (2026-12-05) |
 | JOIN-01 – 05 | Join/leave | Join, duplicate, full group, leave, no token (API) | See Section 1 | Pass (2026-12-05) |
 | NAV-01 | Navigation | Signed out: Sign In and Sign Up can be reached | Sign In in the menu; Sign Up from the Sign In page | Pass (2026-12-05) — Sign Up is linked from the Sign In page (team decision, REQ-02) |
