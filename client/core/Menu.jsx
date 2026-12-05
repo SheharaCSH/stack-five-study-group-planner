@@ -46,6 +46,11 @@ export default function Menu() {
   return (
     <AppBar position="static">
       <Toolbar>
+        <img
+          src="/stack-five-logo.png"
+          alt="Stack Five"
+          style={{ height: 44, width: 'auto', objectFit: 'contain' }}
+        />
         <Typography
           variant="h6"
           component="div"

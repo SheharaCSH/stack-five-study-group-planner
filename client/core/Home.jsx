@@ -436,7 +436,13 @@ export default function Home() {
         <Typography
           variant="h4"
           component="h1"
-          sx={{ fontWeight: 'bold' }}
+          sx={{
+            fontWeight: 'bold',
+            color: '#3f4771',
+            '@media (prefers-color-scheme: dark)': {
+              color: '#5eead4'
+            }
+          }}
         >
           Study Group Planner
         </Typography>
