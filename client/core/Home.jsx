@@ -491,6 +491,10 @@ export default function Home() {
         <Typography color="text.secondary" sx={{ mt: 1 }}>
           Find and manage your study groups.
         </Typography>
+
+        <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>
+          New in the final release: join or leave a group, edit your profile and see all users.
+        </Typography>
       </Box>
 
       <Box sx={{ borderBottom: 1, borderColor: 'divider', mb: 3 }}>
@@ -539,6 +543,7 @@ export default function Home() {
             <Box>
               <Typography
                 variant="h5"
+                component="h2"
                 sx={{ fontWeight: 'bold', mb: 3 }}
               >
                 My Study Groups
@@ -572,6 +577,7 @@ export default function Home() {
               }}>
                 <Typography
                   variant="h5"
+                  component="h2"
                   sx={{ fontWeight: 'bold' }}
                 >
                   Available Study Groups
