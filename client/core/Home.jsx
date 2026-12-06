@@ -102,13 +102,12 @@ export default function Home() {
       const response = await axios.get('/api/groups');
       setGroups(response.data);
 
-      // Keep the selected group's details in sync after an update.
-      if (selectedGroup) {
-        const updatedSelectedGroup = response.data.find(
-          group => group._id === selectedGroup._id
-        );
-        setSelectedGroup(updatedSelectedGroup || null);
-      }
+      // Keep the selected group's details in sync using the latest selection.
+      setSelectedGroup(prev =>
+        prev
+          ? response.data.find(group => group._id === prev._id) || null
+          : null
+      );
     } catch (err) {
       console.error(err);
       setError('Failed to load study groups. Please check the server.');
@@ -343,7 +342,7 @@ export default function Home() {
   };
 
   const renderGroupCard = (group) => (
-    <Grid item xs={12} sm={6} md={4} key={group._id}>
+    <Grid size={{ xs: 12, sm: 6, md: 4 }} key={group._id}>
       <Card
         onClick={() => {
           setSelectedGroup(group);
