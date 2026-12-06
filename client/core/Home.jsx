@@ -544,7 +544,7 @@ export default function Home() {
               <Typography
                 variant="h5"
                 component="h2"
-                sx={{ fontWeight: 'bold', mb: 3 }}
+                sx={{ fontWeight: 'bold', mb: 3, color: 'text.primary' }}
               >
                 My Study Groups
               </Typography>
@@ -578,7 +578,7 @@ export default function Home() {
                 <Typography
                   variant="h5"
                   component="h2"
-                  sx={{ fontWeight: 'bold' }}
+                  sx={{ fontWeight: 'bold', color: 'text.primary' }}
                 >
                   Available Study Groups
                 </Typography>
