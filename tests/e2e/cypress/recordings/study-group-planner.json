@@ -1,0 +1,200 @@
+{
+    "title": "study-group-planner",
+    "steps": [
+        {
+            "type": "setViewport",
+            "width": 1201,
+            "height": 827,
+            "deviceScaleFactor": 1,
+            "isMobile": false,
+            "hasTouch": false,
+            "isLandscape": false
+        },
+        {
+            "type": "navigate",
+            "url": "https://stack-five-study-group-planner.onrender.com/signin",
+            "assertedEvents": [
+                {
+                    "type": "navigation",
+                    "url": "https://stack-five-study-group-planner.onrender.com/signin",
+                    "title": "Study Group Planner"
+                }
+            ]
+        },
+        {
+            "type": "click",
+            "target": "main",
+            "selectors": [
+                [
+                    "aria/HOME"
+                ],
+                [
+                    "header button:nth-of-type(1)"
+                ],
+                [
+                    "xpath///*[@id=\"root\"]/div/header/div/button[1]"
+                ],
+                [
+                    "pierce/header button:nth-of-type(1)"
+                ],
+                [
+                    "text/Home"
+                ]
+            ],
+            "offsetY": 10.78125,
+            "offsetX": 27.9609375
+        },
+        {
+            "type": "click",
+            "target": "main",
+            "selectors": [
+                [
+                    "aria/VIEW GROUPS"
+                ],
+                [
+                    "#root > div > div button:nth-of-type(2)"
+                ],
+                [
+                    "xpath///*[@id=\"root\"]/div/div/div[2]/div/div/div/button[2]"
+                ],
+                [
+                    "pierce/#root > div > div button:nth-of-type(2)"
+                ],
+                [
+                    "text/View Groups"
+                ]
+            ],
+            "offsetY": 24.25,
+            "offsetX": 106.4609375
+        },
+        {
+            "type": "click",
+            "target": "main",
+            "selectors": [
+                [
+                    "aria/MY GROUPS"
+                ],
+                [
+                    "div.css-1muzjf8 button:nth-of-type(1)"
+                ],
+                [
+                    "xpath///*[@id=\"root\"]/div/div/div[2]/div/div/div/button[1]"
+                ],
+                [
+                    "pierce/div.css-1muzjf8 button:nth-of-type(1)"
+                ],
+                [
+                    "text/My Groups"
+                ]
+            ],
+            "offsetY": 20.25,
+            "offsetX": 60.5
+        },
+        {
+            "type": "click",
+            "target": "main",
+            "selectors": [
+                [
+                    "aria/SIGN IN"
+                ],
+                [
+                    "button:nth-of-type(3)"
+                ],
+                [
+                    "xpath///*[@id=\"root\"]/div/header/div/button[3]"
+                ],
+                [
+                    "pierce/button:nth-of-type(3)"
+                ],
+                [
+                    "text/Sign In"
+                ]
+            ],
+            "offsetY": 13.78125,
+            "offsetX": 33.2890625
+        },
+        {
+            "type": "click",
+            "target": "main",
+            "selectors": [
+                [
+                    "#root > div > div button"
+                ],
+                [
+                    "xpath///*[@id=\"root\"]/div/div/div[2]/button"
+                ],
+                [
+                    "pierce/#root > div > div button"
+                ]
+            ],
+            "offsetY": 23.234375,
+            "offsetX": 283.5
+        },
+        {
+            "type": "click",
+            "target": "main",
+            "selectors": [
+                [
+                    "aria/Sign Up"
+                ],
+                [
+                    "a"
+                ],
+                [
+                    "xpath///*[@id=\"root\"]/div/div/div[2]/p/a"
+                ],
+                [
+                    "pierce/a"
+                ],
+                [
+                    "text/Sign Up"
+                ]
+            ],
+            "offsetY": 15.671875,
+            "offsetX": 32.2109375
+        },
+        {
+            "type": "click",
+            "target": "main",
+            "selectors": [
+                [
+                    "aria/SIGN UP"
+                ],
+                [
+                    "#root > div > div button"
+                ],
+                [
+                    "xpath///*[@id=\"root\"]/div/div/div/div[2]/button"
+                ],
+                [
+                    "pierce/#root > div > div button"
+                ]
+            ],
+            "offsetY": 27.359375,
+            "offsetX": 262.5
+        },
+        {
+            "type": "click",
+            "target": "main",
+            "selectors": [
+                [
+                    "aria/HOME"
+                ],
+                [
+                    "header button:nth-of-type(1)"
+                ],
+                [
+                    "xpath///*[@id=\"root\"]/div/header/div/button[1]"
+                ],
+                [
+                    "pierce/header button:nth-of-type(1)"
+                ],
+                [
+                    "text/Home"
+                ]
+            ],
+            "offsetY": 22.78125,
+            "offsetX": 23.9609375
+        }
+    ]
+}

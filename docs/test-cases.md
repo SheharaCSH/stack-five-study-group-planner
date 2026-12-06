@@ -200,8 +200,7 @@ Severity guide: **High** = a marking requirement is missing; **Medium** = securi
 ### 3.1 Unit tests (UNIT-01)
 
 **Tool:** Vitest + React Testing Library (Jest-style `test()` / `expect()`), virtual browser `jsdom`. The API calls (`axios`) are mocked, so no server or database is needed.  
-**Run:** `cd client && npm test` · **Result (2026-12-05):** 5 test files, **11 passed, 0 failed**.  
-**Snapshot:** `docs/screenshots/release3/test-results.png` (unit tests, API tests and Cypress results from the Tester's terminal).
+**Run:** `cd client && npm test` · **Result (2026-12-05):** 5 test files, **11 passed, 0 failed**.
 
 | File | Tests |
 | --- | --- |
@@ -221,6 +220,8 @@ The first run on the deployed site failed at "edit the group": the group window 
 Steps checked: signed-out Home message → Sign Up (from the Sign In page) → New Account dialog → Sign In → menu shows Users, My Profile, Sign Out → create a group (appears in My Groups with "Created by you") → edit its name → delete it → Users page lists the user without the email → My Profile shows the account → Sign Out.
 
 Evidence: test code `tests/e2e/cypress/e2e/study-group-planner.cy.js`, video `tests/e2e/cypress/videos/study-group-planner.cy.js.mp4`, screenshots `tests/e2e/cypress/screenshots/study-group-planner.cy.js/01-signed-in-home.png` … `05-signed-out.png`.
+
+**Recorded test (AI cypress method from class).** The Tester recorded a navigation flow on the live site with Chrome DevTools > Recorder (Home → View Groups → My Groups → Sign In → empty Sign In → Sign Up → empty Sign Up → Home) and exported it as JSON (`tests/e2e/cypress/recordings/study-group-planner.json`). It was converted with `npx @cypress/chrome-recorder` (raw output: `tests/e2e/cypress/recordings/study-group-planner.generated.js`) and edited into `tests/e2e/cypress/e2e/recorded-navigation.cy.js`: buttons are found by their text (a recorded CSS class changes with every build, and one selector matched several buttons), and each step checks what the visitor sees. No account is created. **Result (2026-12-05, deployed site): 1 test, passed**; video `tests/e2e/cypress/videos/recorded-navigation.cy.js.mp4`.
 
 ### 3.3 Performance (PERF-01)
 
