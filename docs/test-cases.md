@@ -200,7 +200,8 @@ Severity guide: **High** = a marking requirement is missing; **Medium** = securi
 ### 3.1 Unit tests (UNIT-01)
 
 **Tool:** Vitest + React Testing Library (Jest-style `test()` / `expect()`), virtual browser `jsdom`. The API calls (`axios`) are mocked, so no server or database is needed.  
-**Run:** `cd client && npm test` · **Result (2026-12-05):** 5 test files, **11 passed, 0 failed**.
+**Run:** `cd client && npm test` · **Result (2026-12-05):** 5 test files, **11 passed, 0 failed**.  
+**Snapshot:** `docs/screenshots/release3/test-results.png` (unit tests, API tests and Cypress results from the Tester's terminal).
 
 | File | Tests |
 | --- | --- |
